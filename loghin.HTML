@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Database & Web Quiz App</title>
+
+<style>
+    :root {
+        --kuromi-pink: #ff4d9e;
+        --kuromi-purple: #8a4fbf;
+        --kuromi-dark: #1a0f2a;
+        --kuromi-light: #ffa8e6;
+        --kuromi-bg: #2d1b47;
+        --border-radius: 12px;
+        --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        --transition: all 0.3s ease;
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        font-family: 'Comic Sans MS', cursive, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(135deg, var(--kuromi-bg) 0%, #1a1030 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #f0e6ff;
+        background-image: 
+            radial-gradient(circle at 10% 20%, rgba(120, 50, 150, 0.1) 0%, transparent 20%),
+            radial-gradient(circle at 90% 80%, rgba(200, 80, 180, 0.1) 0%, transparent 20%);
+    }
+
+    .page {
+        display: none;
+        width: 100%;
+        animation: fadeIn 0.5s ease;
+    }
+
+    .active {
+        display: block;
+    }
+
+    .container {
+        max-width: 450px;
+        width: 90%;
+        margin: 20px auto;
+        padding: 30px;
+        background: var(--kuromi-dark);
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        transition: var(--transition);
+        border: 2px solid var(--kuromi-pink);
+        position: relative;
+    }
+
+    .container::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 8px;
+        background: linear-gradient(to right, var(--kuromi-pink), var(--kuromi-purple), var(--kuromi-pink));
+        z-index: 1;
+    }
+
+    .container:hover {
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 25px;
+        color: var(--kuromi-light);
+        font-weight: 600;
+        font-size: 28px;
+        text-shadow: 2px 2px 0 var(--kuromi-purple);
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+        position: relative;
+    }
+
+    input {
+        width: 100%;
+        padding: 14px 16px;
+        border: 2px solid var(--kuromi-purple);
+        border-radius: var(--border-radius);
+        font-size: 16px;
+        transition: var(--transition);
+        background-color: #2a1441;
+        color: #f0e6ff;
+    }
+
+    input:focus {
+        outline: none;
+        border-color: var(--kuromi-pink);
+        box-shadow: 0 0 0 3px rgba(255, 77, 158, 0.2);
+    }
+
+    input::placeholder {
+        color: #c1a0e0;
+    }
+
+    button {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(to right, var(--kuromi-pink), var(--kuromi-purple));
+        color: white;
+        border: none;
+        border-radius: var(--border-radius);
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        margin-top: 10px;
+        text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3);
+    }
+
+    button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    button:active {
+        transform: translateY(0);
+    }
+
+    .link {
+        color: var(--kuromi-light);
+        cursor: pointer;
+        text-decoration: none;
+        font-weight: 500;
+        transition: var(--transition);
+    }
+
+    .link:hover {
+        color: white;
+        text-decoration: underline;
+    }
+
+    .divider {
+        display: flex;
+        align-items: center;
+        margin: 20px 0;
+    }
+
+    .divider::before,
+    .divider::after {
+        content: "";
+        flex: 1;
+        border-bottom: 1px solid var(--kuromi-purple);
+    }
+
+    .divider span {
+        padding: 0 10px;
+        color: var(--kuromi-light);
+        font-size: 14px;
+    }
+
+    #googleLogin {
+        display: flex;
+        justify-content: center;
+        margin: 15px 0;
+    }
+
+    /* Quiz specific styles */
+    #question {
+        font-size: 20px;
+        margin-bottom: 25px;
+        text-align: center;
+        font-weight: 500;
+        line-height: 1.5;
+        color: var(--kuromi-light);
+    }
+
+    #choices {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    #choices button {
+        background: #2a1441;
+        color: #f0e6ff;
+        border: 2px solid var(--kuromi-purple);
+        text-align: left;
+        padding: 14px 20px;
+    }
+
+    #choices button:hover {
+        background: #3a1a51;
+        border-color: var(--kuromi-pink);
+        transform: translateY(-2px);
+    }
+
+    #choices button.correct {
+        background: #2a5a2a;
+        border-color: #3a8b3a;
+        color: #a8f0a8;
+    }
+
+    #choices button.incorrect {
+        background: #5a2a2a;
+        border-color: #8b3a3a;
+        color: #f0a8a8;
+    }
+
+    #next-btn {
+        display: none;
+        background: linear-gradient(to right, var(--kuromi-purple), #6a3fa3);
+    }
+
+    #next-btn:hover {
+        background: linear-gradient(to right, #7a4fcf, #7a4fcf);
+    }
+
+    /* Result page styles */
+    .result-card {
+        text-align: center;
+        padding: 20px;
+        background: #2a1441;
+        border-radius: var(--border-radius);
+        margin: 20px 0;
+        border: 1px solid var(--kuromi-purple);
+    }
+
+    .score {
+        font-size: 48px;
+        font-weight: 700;
+        color: var(--kuromi-light);
+        margin: 10px 0;
+        text-shadow: 2px 2px 0 var(--kuromi-purple);
+    }
+
+    .score-text {
+        font-size: 18px;
+        margin-bottom: 15px;
+        color: var(--kuromi-light);
+    }
+
+    .date-display {
+        color: var(--kuromi-light);
+        font-size: 14px;
+        margin-top: 10px;
+        opacity: 0.8;
+    }
+
+    /* Progress indicator */
+    .progress-container {
+        width: 100%;
+        height: 8px;
+        background-color: #2a1441;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        overflow: hidden;
+        border: 1px solid var(--kuromi-purple);
+    }
+
+    .progress-bar {
+        height: 100%;
+        background: linear-gradient(to right, var(--kuromi-pink), var(--kuromi-purple));
+        width: 0%;
+        transition: width 0.3s ease;
+    }
+
+    .question-counter {
+        text-align: center;
+        color: var(--kuromi-light);
+        margin-bottom: 10px;
+        font-size: 14px;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+
+    .pulse {
+        animation: pulse 0.5s ease;
+    }
+
+    /* Kuromi decorative elements */
+    .kuromi-decoration {
+        position: absolute;
+        width: 30px;
+        height: 30px;
+        background-color: var(--kuromi-pink);
+        border-radius: 50%;
+        opacity: 0.7;
+        z-index: -1;
+    }
+
+    .decoration-1 {
+        top: 10%;
+        left: 5%;
+        width: 20px;
+        height: 20px;
+    }
+
+    .decoration-2 {
+        bottom: 15%;
+        right: 5%;
+        width: 25px;
+        height: 25px;
+        background-color: var(--kuromi-purple);
+    }
+
+    .decoration-3 {
+        top: 40%;
+        right: 8%;
+        width: 15px;
+        height: 15px;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 480px) {
+        .container {
+            padding: 20px;
+            width: 95%;
+        }
+        
+        h2 {
+            font-size: 24px;
+        }
+        
+        input, button {
+            padding: 12px;
+        }
+    }
+</style>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+<!-- Kuromi decorative elements -->
+<div class="kuromi-decoration decoration-1"></div>
+<div class="kuromi-decoration decoration-2"></div>
+<div class="kuromi-decoration decoration-3"></div>
+
+<!-- LOGIN PAGE -->
+<div id="login-page" class="page active">
+    <div class="container">
+        <h2>Welcome Back</h2>
+
+        <form id="login-form">
+            <div class="form-group">
+                <input id="login-email" type="email" placeholder="Email" required>
+            </div>
+            <div class="form-group">
+                <input id="login-password" type="password" placeholder="Password" required>
+            </div>
+            <button type="submit">Login</button>
+        </form>
+
+        <div class="divider">
+            <span>or</span>
+        </div>
+
+        <div id="googleLogin"></div>
+
+        <p style="text-align: center; margin-top: 20px;">
+            No account?  
+            <span class="link" id="show-create-account">Create one</span>
+        </p>
+    </div>
+</div>
+
+<!-- CREATE ACCOUNT PAGE -->
+<div id="create-account-page" class="page">
+    <div class="container">
+        <h2>Create Account</h2>
+
+        <form id="create-account-form">
+            <div class="form-group">
+                <input id="create-name" type="text" placeholder="Full Name" required>
+            </div>
+            <div class="form-group">
+                <input id="create-email" type="email" placeholder="Email" required>
+            </div>
+            <div class="form-group">
+                <input id="create-password" type="password" placeholder="Password" required>
+            </div>
+            <div class="form-group">
+                <input id="confirm-password" type="password" placeholder="Confirm Password" required>
+            </div>
+            <button type="submit">Create Account</button>
+        </form>
+
+        <p style="text-align: center; margin-top: 20px;">
+            Already have an account?  
+            <span class="link" id="show-login">Login</span>
+        </p>
+    </div>
+</div>
+
+<!-- QUIZ PAGE -->
+<div id="quiz-page" class="page">
+    <div class="container">
+        <h2>Database & Web Quiz</h2>
+        
+        <div class="question-counter" id="question-counter"></div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <p id="question"></p>
+
+        <div id="choices"></div>
+
+        <button id="next-btn">Next Question</button>
+    </div>
+</div>
+
+<!-- RESULT PAGE -->
+<div id="result-page" class="page">
+    <div class="container">
+        <h2>Quiz Completed!</h2>
+        
+        <div class="result-card">
+            <div class="score-text">Your Score</div>
+            <div class="score" id="score-display"></div>
+            <div class="date-display" id="date-display"></div>
+        </div>
+        
+        <button onclick="showPage(loginPage)">Back to Login</button>
+    </div>
+</div>
+
+<script>
+/* ============================================================
+   PAGE HANDLING
+============================================================ */
+const loginPage = document.getElementById("login-page");
+const createAccountPage = document.getElementById("create-account-page");
+const quizPage = document.getElementById("quiz-page");
+const resultPage = document.getElementById("result-page");
+
+function showPage(page) {
+    [loginPage, createAccountPage, quizPage, resultPage]
+        .forEach(p => p.classList.remove("active"));
+    page.classList.add("active");
+}
+
+/* ============================================================
+   CREATE ACCOUNT (with validation)
+============================================================ */
+document.getElementById("show-create-account").onclick = () => {
+    showPage(createAccountPage);
+};
+
+document.getElementById("show-login").onclick = () => {
+    showPage(loginPage);
+};
+
+document.getElementById("create-account-form").onsubmit = e => {
+    e.preventDefault();
+
+    let name = document.getElementById("create-name").value.trim();
+    let email = document.getElementById("create-email").value.trim();
+    let pass = document.getElementById("create-password").value;
+    let confirm = document.getElementById("confirm-password").value;
+
+    if (!name || !email || !pass || !confirm) {
+        alert("Please fill out all fields.");
+        return;
+    }
+
+    if (pass !== confirm) {
+        alert("Passwords do not match.");
+        return;
+    }
+
+    if (localStorage.getItem(email)) {
+        alert("This email is already registered.");
+        return;
+    }
+
+    const newUser = { name, email, password: pass };
+    localStorage.setItem(email, JSON.stringify(newUser));
+
+    alert("Account successfully created!");
+    showPage(loginPage);
+};
+
+/* ============================================================
+   LOGIN VALIDATION
+============================================================ */
+document.getElementById("login-form").onsubmit = e => {
+    e.preventDefault();
+
+    let email = document.getElementById("login-email").value.trim();
+    let pass = document.getElementById("login-password").value;
+
+    let user = JSON.parse(localStorage.getItem(email));
+
+    if (!user) {
+        alert("Account does not exist. Please create an account first.");
+        return;
+    }
+
+    if (user.password !== pass) {
+        alert("Incorrect password.");
+        return;
+    }
+
+    startQuiz();
+};
+
+/* ============================================================
+   GOOGLE LOGIN
+============================================================ */
+window.onload = function () {
+    google.accounts.id.initialize({
+        client_id: "928220152911-ju0d85bprd7f836phqmc23i569tmflne.apps.googleusercontent.com",
+        callback: googleLogin,
+    });
+
+    google.accounts.id.renderButton(
+        document.getElementById("googleLogin"),
+        { theme: "outline", size: "large" }
+    );
+};
+
+function googleLogin(response) {
+    const data = decodeJwt(response.credential);
+
+    const email = data.email;
+    const name = data.name;
+
+    let user = { name, email, password: "GOOGLE_LOGIN" };
+    localStorage.setItem(email, JSON.stringify(user));
+
+    startQuiz();
+}
+
+function decodeJwt(token) {
+    return JSON.parse(atob(token.split(".")[1]));
+}
+
+/* ============================================================
+   QUIZ SYSTEM
+============================================================ */
+let questions = [
+    { 
+        q: "What does SQL stand for?", 
+        c: ["Structured Query Language", "Simple Query Language", "Structured Question Language", "Sequential Query Language"], 
+        a: 0 
+    },
+    { 
+        q: "Which HTML tag is used to define an internal style sheet?", 
+        c: ["<script>", "<css>", "<style>", "<link>"], 
+        a: 2 
+    },
+    { 
+        q: "In a relational database, what is a primary key?", 
+        c: ["A key that uniquely identifies each record in a table", "The first key created in the database", "A key used for encryption", "A key that links to external databases"], 
+        a: 0 
+    },
+    { 
+        q: "Which SQL command is used to retrieve data from a database?", 
+        c: ["GET", "SELECT", "RETRIEVE", "FIND"], 
+        a: 1 
+    },
+    { 
+        q: "What is the correct HTML element for inserting a line break?", 
+        c: ["<break>", "<lb>", "<br>", "<newline>"], 
+        a: 2 
+    },
+    { 
+        q: "Which of the following is NOT a valid SQL constraint?", 
+        c: ["PRIMARY KEY", "FOREIGN KEY", "UNIQUE", "ALTER"], 
+        a: 3 
+    },
+    { 
+        q: "What does the HTML <a> tag define?", 
+        c: ["An article", "An anchor (hyperlink)", "An abbreviation", "An address"], 
+        a: 1 
+    },
+    { 
+        q: "In database normalization, what is the purpose of the First Normal Form (1NF)?", 
+        c: ["To eliminate repeating groups", "To remove partial dependencies", "To remove transitive dependencies", "To ensure data integrity"], 
+        a: 0 
+    }
+];
+
+let index = 0, score = 0;
+
+function startQuiz() {
+    index = 0;
+    score = 0;
+    showPage(quizPage);
+    loadQuestion();
+}
+
+function loadQuestion() {
+    let q = questions[index];
+    document.getElementById("question").textContent = q.q;
+    
+    // Update progress bar and counter
+    document.getElementById("progress-bar").style.width = `${((index + 1) / questions.length) * 100}%`;
+    document.getElementById("question-counter").textContent = `Question ${index + 1} of ${questions.length}`;
+
+    let choicesDiv = document.getElementById("choices");
+    choicesDiv.innerHTML = "";
+
+    q.c.forEach((choice, i) => {
+        let btn = document.createElement("button");
+        btn.textContent = choice;
+        btn.onclick = () => checkAnswer(i);
+        choicesDiv.appendChild(btn);
+    });
+    
+    document.getElementById("next-btn").style.display = "none";
+}
+
+function checkAnswer(i) {
+    let choices = document.querySelectorAll("#choices button");
+    
+    // Disable all buttons after selection
+    choices.forEach(btn => {
+        btn.disabled = true;
+        btn.style.cursor = "not-allowed";
+    });
+    
+    // Highlight correct and incorrect answers
+    if (i === questions[index].a) {
+        choices[i].classList.add("correct");
+        score++;
+    } else {
+        choices[i].classList.add("incorrect");
+        choices[questions[index].a].classList.add("correct");
+    }
+    
+    document.getElementById("next-btn").style.display = "block";
+}
+
+document.getElementById("next-btn").onclick = () => {
+    index++;
+    if (index >= questions.length) {
+        showResult();
+    } else {
+        loadQuestion();
+    }
+};
+
+function showResult() {
+    showPage(resultPage);
+    document.getElementById("score-display").textContent = score + "/" + questions.length;
+
+    let date = new Date();
+    document.getElementById("date-display").textContent =
+        "Completed on " + date.toLocaleDateString();
+}
+</script>
+
+</body>
+</html>
